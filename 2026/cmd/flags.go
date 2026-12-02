@@ -32,4 +32,14 @@ var (
 		Name:  "dump",
 		Usage: "dump resolved configuration",
 	}
+	part1InFileFlag = &cli.StringFlag{
+		Name:    "i1",
+		Aliases: []string{"part1input"},
+		Usage:   "use specified file for part 1 input data; - for stdin",
+	}
+	part2InFileFlag = &cli.StringFlag{
+		Name:    "i2",
+		Aliases: []string{"part2input"},
+		Usage:   "use specified file for part 2 input data; - for stdin",
+	}
 )
