@@ -1,0 +1,5 @@
+aoc-2026
+*.swp
+input_data/*
+etc/*
+var/*
