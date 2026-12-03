@@ -102,15 +102,12 @@ func (c *MaxCache) EvalEntry(e *CacheEntry) {
 		}
 	}
 	if !exists {
-		for idx, v := range c.cData {
-			if v.Occurance < e.Occurance {
-				c.cData[idx] = e
-				break
-			}
+		if c.cData[0].Occurance < e.Occurance {
+			c.cData[0] = e
 		}
-		// sort cache by largest to smallest occurance
+		// sort cache by smallest to largest occurance
 		slices.SortFunc(c.cData, func(a, b *CacheEntry) int {
-			return cmp.Compare(b.Occurance, a.Occurance)
+			return cmp.Compare(a.Occurance, b.Occurance)
 		})
 	}
 }
@@ -148,8 +145,20 @@ func d1p1(inStream io.Reader) error {
 	if err := scanner.Err(); err != nil {
 		return err
 	}
+
+	var mcI = 0
+	mc := make([]*CacheEntry, len(hitMap))
+	for k, v := range hitMap {
+		mc[mcI] = &CacheEntry{k, v}
+		mcI++
+	}
+	slices.SortFunc(mc, func(a, b *CacheEntry) int {
+		return cmp.Compare(a.Occurance, b.Occurance)
+	})
+
 	c.Dump()
-	fmt.Printf("%s - Solution: %d\n", day01Prefix, c.Solution())
+	fmt.Printf("%sp1 - Solution: %d\n", day01Prefix, c.Solution())
+	fmt.Printf("%sp2 - Solution: %d\n", day01Prefix, mc[0].Val*mc[1].Val*mc[2].Val)
 	return nil
 }
 
