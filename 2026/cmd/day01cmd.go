@@ -12,6 +12,7 @@ import (
 	"strconv"
 
 	"github.com/rileyraschke/adventofcode/2026/internal/config"
+	"github.com/rileyraschke/adventofcode/2026/internal/util"
 	"github.com/urfave/cli/v3"
 )
 
@@ -56,12 +57,16 @@ func day01Cmd() *cli.Command {
 			}()
 
 			if ih1 != nil {
-				d1p1(ih1)
-			} else {
-
+				err = d1p1(ih1)
+				if err != nil {
+					return err
+				}
 			}
 			if ih2 != nil {
-				d1p2(ih2)
+				err = d1p2(ih2)
+				if err != nil {
+					return err
+				}
 			}
 			return err
 		},
@@ -88,15 +93,30 @@ func NewMaxCache(size int) *MaxCache {
 }
 
 func (c *MaxCache) EvalEntry(e *CacheEntry) {
+	var exists bool = false
 	for idx, v := range c.cData {
-		if v.Occurance < e.Occurance {
+		if v.Val == e.Val {
 			c.cData[idx] = e
+			exists = true
+			break
 		}
 	}
-	// sort cache largest to smallest
-	slices.SortFunc(c.cData, func(a, b *CacheEntry) int {
-		return cmp.Compare(b.Occurance, a.Occurance)
-	})
+	if !exists {
+		for idx, v := range c.cData {
+			if v.Occurance < e.Occurance {
+				c.cData[idx] = e
+				break
+			}
+		}
+		// sort cache by largest to smallest occurance
+		slices.SortFunc(c.cData, func(a, b *CacheEntry) int {
+			return cmp.Compare(b.Occurance, a.Occurance)
+		})
+	}
+}
+
+func (c *MaxCache) Dump() {
+	util.DumpJson(c.cData)
 }
 
 func (c *MaxCache) Solution() int {
@@ -123,13 +143,16 @@ func d1p1(inStream io.Reader) error {
 			hitMap[v] = 1
 		}
 		c.EvalEntry(&CacheEntry{v, hitMap[v]})
+		c.Dump()
 	}
 	if err := scanner.Err(); err != nil {
 		return err
 	}
+	c.Dump()
 	fmt.Printf("%s - Solution: %d\n", day01Prefix, c.Solution())
 	return nil
 }
+
 func d1p2(inStream io.Reader) error {
 	return nil
 }
