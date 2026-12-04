@@ -7,16 +7,19 @@ import (
 	"path/filepath"
 )
 
-func resolveInputHandle(defaultFile, f string) (io.Reader, error) {
+var (
+	DefaultInputExtension string = ".txt"
+)
+
+func resolveInputHandle(prefix, f string) (io.Reader, error) {
 	var fPath string
 	if f == "-" {
 		return os.Stdin, nil
 	}
-
 	if f == "" {
 		fPath = filepath.Join(
 			filepath.Clean(conf.DataDir),
-			defaultFile,
+			prefix+DefaultInputExtension,
 		)
 	} else {
 		fPath = filepath.Clean(f)

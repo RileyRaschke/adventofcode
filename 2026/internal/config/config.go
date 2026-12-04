@@ -110,7 +110,7 @@ func fileExists(path string) bool {
 	e, err := os.Stat(path)
 	if err != nil {
 		// Check if the error indicates that the file does not exist
-		return errors.Is(err, os.ErrNotExist) == false
+		return !errors.Is(err, os.ErrNotExist)
 	}
 	return !e.IsDir() // True if it's not a directory
 }

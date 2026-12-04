@@ -27,6 +27,7 @@ var (
 		Before: prepareEnvFunc,
 		Commands: []*cli.Command{
 			day01Cmd(),
+			day02Cmd(),
 			configCmd(),
 			versionCmd(),
 		},
@@ -75,6 +76,9 @@ func Handler() {
 		if err := logCloseFunc(); err != nil {
 			fmt.Fprintf(os.Stderr, "error closing log file: %s\n", err)
 		}
+	}
+	if exitCode == 0 {
+		fmt.Printf("finished in %s\n", time.Since(timer))
 	}
 	os.Exit(exitCode)
 }
