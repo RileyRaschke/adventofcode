@@ -23,7 +23,7 @@ race:
 	$(GO) run --trimpath -ldflags "-X $(PKG)/internal/config.Version=$(DISTVER) -X $(PKG)/internal/config.SourceUrl=$(PKG) -X $(PKG)/internal/config.Me=$(TGT)" --race . 
 
 dev: 
-	@gow -c -s -e=go,mod,yaml run -trimpath -ldflags "-X $(PKG)/internal/config.Version=$(DISTVER) -X $(PKG)/internal/config.SourceUrl=$(PKG) -X $(PKG)/internal/config.Me=$(TGT)" . day03
+	@gow -c -s -e=go,mod,yaml run -trimpath -ldflags "-X $(PKG)/internal/config.Version=$(DISTVER) -X $(PKG)/internal/config.SourceUrl=$(PKG) -X $(PKG)/internal/config.Me=$(TGT)" . day03 -i input_data/day03.2.txt
 
 upgrade:
 	$(GO) get -u && $(GO) mod tidy

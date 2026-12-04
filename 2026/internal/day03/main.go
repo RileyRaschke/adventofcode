@@ -5,7 +5,7 @@ import (
 	"bytes"
 	"cmp"
 	"fmt"
-	"maps"
+	"math"
 	"slices"
 	"time"
 )
@@ -18,13 +18,13 @@ type Coord struct {
 }
 
 type Forest struct {
-	graph   [][]bool
-	treeMap map[Coord]bool
+	graph [][]bool
+	trees []Coord
 }
 
 func NewForest(inStream *bytes.Reader) (*Forest, error) {
 	var g [][]bool
-	t := make(map[Coord]bool)
+	trees := []Coord{}
 	scanner := bufio.NewScanner(inStream)
 	for scanner.Scan() {
 		line := scanner.Text()
@@ -32,7 +32,10 @@ func NewForest(inStream *bytes.Reader) (*Forest, error) {
 		for idx, v := range line {
 			if v == '#' {
 				xRow[idx] = true
-				t[Coord{X: idx, Y: len(g)}] = true
+				trees = append(trees, Coord{
+					X: idx,
+					Y: len(g),
+				})
 			}
 		}
 		g = append(g, xRow)
@@ -40,23 +43,22 @@ func NewForest(inStream *bytes.Reader) (*Forest, error) {
 	if err := scanner.Err(); err != nil {
 		return nil, err
 	}
+	slices.SortFunc(trees, func(a, b Coord) int {
+		return cmp.Compare(a.X+a.Y, b.X+b.Y)
+	})
 	return &Forest{
-		graph:   g,
-		treeMap: t,
+		graph: g,
+		trees: trees,
 	}, nil
 }
 
-func (f *Forest) CountSquares() int {
+func (f *Forest) CountSquaresGrid() int {
 	var squareCount = 0
-	coords := slices.Collect(maps.Keys(f.treeMap))
-	slices.SortFunc(coords, func(a, b Coord) int {
-		return cmp.Compare(a.X+a.Y, b.X+b.Y)
-	})
 	maxX := len(f.graph[0])
 	maxY := len(f.graph)
 	xMap := make(map[int][]int, maxX)
 	yMap := make(map[int][]int, maxY)
-	for _, c := range coords {
+	for _, c := range f.trees {
 		if _, okay := xMap[c.X]; okay {
 			xMap[c.X] = append(xMap[c.X], c.Y)
 		} else {
@@ -69,7 +71,7 @@ func (f *Forest) CountSquares() int {
 		}
 	}
 
-	for _, c := range coords {
+	for _, c := range f.trees {
 		for _, y := range xMap[c.X] {
 			if y > c.Y {
 				for _, x := range yMap[c.Y] {
@@ -93,15 +95,33 @@ func (f *Forest) CountSquares() int {
 	return squareCount
 }
 
+func (f *Forest) CountSquares() int {
+	var squareCount = 0
+	maxX := len(f.graph[0]) - 1
+	maxY := len(f.graph) - 1
+	for _, c := range f.trees {
+		for x := maxX; x > c.X; x-- {
+			for y := maxY; y > c.Y; y-- {
+				if f.graph[y][x] {
+					// FIXME: Euclidean distance and... do i really need trig for the angle? Shouldn't... but might
+					a := math.Pow(float64(x-c.X), 2)
+					b := math.Pow(float64(y-c.Y), 2)
+					d := int(math.Sqrt(a+b) / 2)
+					if f.graph[y-d][x-d] && f.graph[c.Y+d][c.X+d] {
+						squareCount++
+					}
+				}
+			}
+		}
+	}
+	return squareCount
+}
+
 func Run(inStream *bytes.Reader) error {
 	err := part1(inStream)
 	if err != nil {
 		return err
 	}
-	/*
-		inStream.Seek(0, io.SeekStart)
-		return part2(inStream)
-	*/
 	return nil
 }
 
@@ -112,7 +132,8 @@ func part1(inStream *bytes.Reader) error {
 		return err
 	}
 	fmt.Printf("%s - Part 1\n", PROC_PREFIX)
-	fmt.Printf("part1 - Solution: %d\n", f.CountSquares())
+	fmt.Printf("part1 - Solution: %d\n", f.CountSquaresGrid())
+	fmt.Printf("part2 - Solution: %d\n", f.CountSquares())
 	fmt.Printf("\tcompleted in: %s\n", time.Since(timer))
 	return nil
 }
