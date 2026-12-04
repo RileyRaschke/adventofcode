@@ -5,7 +5,6 @@ import (
 	"bytes"
 	"cmp"
 	"fmt"
-	"math"
 	"slices"
 	"time"
 )
@@ -96,25 +95,52 @@ func (f *Forest) CountSquaresGrid() int {
 }
 
 func (f *Forest) CountSquares() int {
-	var squareCount = 0
 	maxX := len(f.graph[0]) - 1
 	maxY := len(f.graph) - 1
+	foundSquares := make(map[string]int)
 	for _, c := range f.trees {
-		for x := maxX; x > c.X; x-- {
-			for y := maxY; y > c.Y; y-- {
+		for x := maxX; x >= c.X; x-- {
+			for y := maxY; y >= c.Y; y-- {
 				if f.graph[y][x] {
-					// FIXME: Euclidean distance and... do i really need trig for the angle? Shouldn't... but might
-					a := math.Pow(float64(x-c.X), 2)
-					b := math.Pow(float64(y-c.Y), 2)
-					d := int(math.Sqrt(a+b) / 2)
-					if f.graph[y-d][x-d] && f.graph[c.Y+d][c.X+d] {
-						squareCount++
+					a := x - c.X
+					b := y - c.Y
+					cX := (x + c.X + b) / 2
+					cY := (y + c.Y - a) / 2
+					dX := (x + c.X - b) / 2
+					dY := (y + c.Y + a) / 2
+					if (cX == c.X && cY == c.Y) || (dX == c.X && dY == c.Y) {
+						continue
+					}
+					if cX <= maxX && dX <= maxX && cY <= maxY && dY <= maxY && cX >= 0 && dX >= 0 && cY >= 0 && dY >= 0 {
+						if f.graph[cY][cX] && f.graph[dY][dX] {
+							points := []Coord{
+								{c.X, c.Y},
+								{cX, cY},
+								{dX, dY},
+								{x, y},
+							}
+							slices.SortFunc(points, func(a, b Coord) int {
+								r := cmp.Compare(a.X, b.X)
+								if r == 0 {
+									return cmp.Compare(a.Y, b.Y)
+								}
+								return r
+							})
+							k := fmt.Sprintf("(%d,%d)-(%d,%d)-(%d,%d)-(%d,%d)",
+								points[0].X, points[0].Y,
+								points[1].X, points[1].Y,
+								points[2].X, points[2].Y,
+								points[3].X, points[3].Y,
+							)
+							fmt.Println(k)
+							foundSquares[k]++
+						}
 					}
 				}
 			}
 		}
 	}
-	return squareCount
+	return len(foundSquares)
 }
 
 func Run(inStream *bytes.Reader) error {
