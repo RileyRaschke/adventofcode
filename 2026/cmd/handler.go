@@ -28,6 +28,7 @@ var (
 		Commands: []*cli.Command{
 			day01Cmd(),
 			day02Cmd(),
+			day03Cmd(),
 			configCmd(),
 			versionCmd(),
 		},
